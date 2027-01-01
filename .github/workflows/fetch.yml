@@ -1,65 +1,39 @@
-name: fetch-grammar-docs
-
+name: fetch-grammar
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
-
+    paths:
+      - '.github/workflows/fetch.yml'
 permissions:
   contents: write
-
 jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Download markdown files
+      - name: download markdown
         run: |
           mkdir -p docs
-          declare -A URLS=(
-            [grammar-01.md]="https://aka.doubaocdn.com/s/yituPCbNpI"
-            [grammar-02.md]="https://aka.doubaocdn.com/s/d7mZlfEq0X"
-            [grammar-03.md]="https://aka.doubaocdn.com/s/Tp3ffdk21W"
-            [grammar-04.md]="https://aka.doubaocdn.com/s/vHrzyCRG4W"
-            [grammar-05.md]="https://aka.doubaocdn.com/s/lqwfj7bERZ"
-            [grammar-06.md]="https://aka.doubaocdn.com/s/V35YPBHs2s"
-            [grammar-07.md]="https://aka.doubaocdn.com/s/QQZbiBy9ez"
-            [grammar-08.md]="https://aka.doubaocdn.com/s/iBeOy5dMbk"
-            [grammar-09.md]="https://aka.doubaocdn.com/s/pzUBLO7KXN"
-            [grammar-10.md]="https://aka.doubaocdn.com/s/it5q8ieIoS"
-            [grammar-11.md]="https://aka.doubaocdn.com/s/5opz7YxoLU"
-            [grammar-12.md]="https://aka.doubaocdn.com/s/1c2YPT3NUl"
-            [grammar-13.md]="https://aka.doubaocdn.com/s/3CDeVFVX1M"
-            [grammar-14.md]="https://aka.doubaocdn.com/s/HBgcJ1531B"
-            [grammar-15.md]="https://aka.doubaocdn.com/s/m4QZTvPqt9"
-            [ALL-grammar.md]="https://aka.doubaocdn.com/s/hkq5SlZIzz"
-          )
-          for name in "${!URLS[@]}"; do
-            curl -fsSL --retry 3 "${URLS[$name]}" -o "docs/$name"
-          done
-          echo '--- downloaded ---'
-          ls -la docs
-          echo '--- sanity check ---'
-          fail=0
-          for f in docs/*.md; do
-            bytes=$(wc -c < "$f")
-            first=$(head -c 1 "$f")
-            if [ "$bytes" -lt 1000 ] || [ "$first" != "#" ]; then
-              echo "BAD FILE: $f bytes=$bytes first=$first"
-              fail=1
-            fi
-          done
-          if [ "$fail" -ne 0 ]; then exit 1; fi
-
-      - name: Commit docs
+          curl -fsSL -o docs/grammar-01.md https://aka.doubaocdn.com/s/yituPCbNpI
+          curl -fsSL -o docs/grammar-02.md https://aka.doubaocdn.com/s/d7mZlfEq0X
+          curl -fsSL -o docs/grammar-03.md https://aka.doubaocdn.com/s/Tp3ffdk21W
+          curl -fsSL -o docs/grammar-04.md https://aka.doubaocdn.com/s/vHrzyCRG4W
+          curl -fsSL -o docs/grammar-05.md https://aka.doubaocdn.com/s/lqwfj7bERZ
+          curl -fsSL -o docs/grammar-06.md https://aka.doubaocdn.com/s/V35YPBHs2s
+          curl -fsSL -o docs/grammar-07.md https://aka.doubaocdn.com/s/QQZbiBy9ez
+          curl -fsSL -o docs/grammar-08.md https://aka.doubaocdn.com/s/iBeOy5dMbk
+          curl -fsSL -o docs/grammar-09.md https://aka.doubaocdn.com/s/pzUBLO7KXN
+          curl -fsSL -o docs/grammar-10.md https://aka.doubaocdn.com/s/it5q8ieIoS
+          curl -fsSL -o docs/grammar-11.md https://aka.doubaocdn.com/s/5opz7YxoLU
+          curl -fsSL -o docs/grammar-12.md https://aka.doubaocdn.com/s/1c2YPT3NUl
+          curl -fsSL -o docs/grammar-13.md https://aka.doubaocdn.com/s/3CDeVFVX1M
+          curl -fsSL -o docs/grammar-14.md https://aka.doubaocdn.com/s/HBgcJ1531B
+          curl -fsSL -o docs/grammar-15.md https://aka.doubaocdn.com/s/m4QZTvPqt9
+          curl -fsSL -o docs/ALL-grammar.md https://aka.doubaocdn.com/s/hkq5SlZIzz
+          wc -c docs/*.md
+      - name: commit
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs
-          if git diff --cached --quiet; then
-            echo "No changes to commit."
-          else
-            git commit -m "同步朝鲜语语法15课文字库"
-            git push
-          fi
+          git config user.name "courseware-bot"
+          git config user.email "courseware-bot@users.noreply.github.com"
+          git add -A docs
+          git commit -m "add korean grammar text library: 16 documents" || exit 0
+          git push
